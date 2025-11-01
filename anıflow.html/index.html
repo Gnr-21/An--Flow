@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Keşfet | AnıFlow</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>📌 Menü</h2>
+      <ul>
+        <li><a href="index.html" class="active">🏠 Keşfet</a></li>
+        <li><a href="share.html">📝 Paylaş</a></li>
+        <li><a href="messages.html">💬 Mesajlar</a></li>
+        <li><a href="profile.html">👤 Profil</a></li>
+        <li><a href="arama.html">🔍 Ara</a></li>
+        <li><a href="settings.html">⚙️ Ayarlar</a></li>
+        <li><a href="login.html">🔐 Çıkış Yap</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h1>AnıFlow</h1>
+        <div class="notification-tab" id="notif-tab">
+          🔔 Bildirimler <span id="notif-count">0</span>
+        </div>
+      </header>
+
+      <!-- 🔔 Bildirim Paneli -->
+      <div id="notif-box" class="notif-box" style="display:none;">
+        <div class="panel-header">
+          <span>🔔 Bildirimler</span>
+          <button id="closeNotificationBtn">✖</button>
+        </div>
+        <div class="panel-content" id="notificationContent">
+          <!-- Bildirimler JS ile buraya gelecek -->
+        </div>
+      </div>
+
+      <section id="posts">
+        <h2>📚 Paylaşılan Anılar</h2>
+        <div id="postsContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modüler JS dosyaları -->
+  <script type="module" src="js/index.js"></script>
+  <script type="module" src="js/notifications.js"></script>
+</body>
+</html>

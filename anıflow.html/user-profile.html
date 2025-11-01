@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Kullanıcı Profili</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>📌 Menü</h2>
+      <ul>
+        <li><a href="index.html">🏠 Keşfet</a></li>
+        <li><a href="share.html">📝 Paylaş</a></li>
+        <li><a href="messages.html">💬 Mesajlar</a></li>
+        <li><a href="profile.html">👤 Profilim</a></li>
+        <li><a href="arama.html">🔍 Ara</a></li>
+        <li><a href="settings.html">⚙️ Ayarlar</a></li>
+        <li><a href="login.html">🔐 Çıkış Yap</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h1>AnıFlow</h1>
+        <div class="menu-wrapper">
+          <button id="menuBtn">⋯</button>
+          <div id="menuOptions" class="menu-options" style="display:none;">
+            <button id="shareProfileBtn">Profili Paylaş</button>
+            <button id="blockUserBtn">Engelle</button>
+            <button id="unblockUserBtn" style="display:none;">Engeli Kaldır</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="profile-container">
+        <div class="profile-header">
+          <img id="profileImage" src="" alt="Profil Fotoğrafı">
+          <div>
+            <h2 id="username">Kullanıcı</h2>
+            <p id="bio">Henüz bilgi girilmemiş.</p>
+            <button id="followBtn" class="follow-btn">Takip Et</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div><strong>Takipçi:</strong> <span id="followersCount">0</span></div>
+          <div><strong>Takip Edilen:</strong> <span id="followingCount">0</span></div>
+          <div><strong>Gönderi:</strong> <span id="postCount">0</span></div>
+          <div><strong>Toplam Beğeni:</strong> <span id="likeCount">0</span></div>
+        </div>
+
+        <div class="user-posts">
+          <h3>📚 Paylaşılan Gönderiler</h3>
+          <div id="userPosts"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, collection, query, where, getDocs, orderBy,
+    updateDoc, arrayUnion, arrayRemove
+  } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyC13JBMeMwIABR6xRWzHZ2N6OuR6SZEI4Q",
+    authDomain: "aniflow-f9c42.firebaseapp.com",
+    projectId: "aniflow-f9c42",
+    storageBucket: "aniflow-f9c42.appspot.com",
+    messagingSenderId: "319453623171",
+    appId: "1:319453623171:web:c6b245c3f2e2851f66fcb6"
+  });
+
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const params = new URLSearchParams(window.location.search);
+  const uid = params.get("uid");
+
+  const profileImage = document.getElementById("profileImage");
+  const username = document.getElementById("username");
+  const bio = document.getElementById("bio");
+  const followBtn = document.getElementById("followBtn");
+  const followersCount = document.getElementById("followersCount");
+  const followingCount = document.getElementById("followingCount");
+  const postCount = document.getElementById("postCount");
+  const likeCount = document.getElementById("likeCount");
+  const userPosts = document.getElementById("userPosts");
+
+  let currentUser = null;
+  let currentUserData = {};
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!uid || !user) return;
+    currentUser = user;
+
+    const userRef = doc(db, "users", uid);
+    const currentUserRef = doc(db, "users", user.uid);
+
+    const [userSnap, currentSnap] = await Promise.all([
+      getDoc(userRef),
+      getDoc(currentUserRef)
+    ]);
+
+    if (!userSnap.exists()) {
+      document.querySelector(".profile-container").innerHTML = "<p>Kullanıcı bulunamadı.</p>";
+      return;
+    }
+
+    const data = userSnap.data();
+    currentUserData = currentSnap.data();
+
+    const blockedByTarget = (data.blocked || []).includes(user.uid);
+    const blockedByCurrent = (currentUserData.blocked || []).includes(uid);
+    if (blockedByTarget || blockedByCurrent) {
+      document.querySelector(".profile-container").innerHTML = "<p>Bu kullanıcı engellendi.</p>";
+      return;
+    }
+
+    profileImage.src = data.profileImage || "https://www.gravatar.com/avatar?d=mp";
+    username.textContent = data.username || "Kullanıcı";
+    bio.textContent = data.bio || "Henüz bilgi girilmemiş.";
+    followersCount.textContent = (data.followers || []).length;
+    followingCount.textContent = (data.following || []).length;
+
+    const isFollowing = (currentUserData.following || []).includes(uid);
+    followBtn.textContent = isFollowing ? "Takiptesin" : "Takip Et";
+    followBtn.classList.toggle("following", isFollowing);
+
+    followBtn.onclick = async () => {
+      if (isFollowing) {
+        await Promise.all([
+          updateDoc(currentUserRef, { following: arrayRemove(uid) }),
+          updateDoc(userRef, { followers: arrayRemove(user.uid) })
+        ]);
+      } else {
+        await Promise.all([
+          updateDoc(currentUserRef, { following: arrayUnion(uid) }),
+          updateDoc(userRef, { followers: arrayUnion(user.uid) })
+        ]);
+      }
+      location.reload();
+    };
+
+    document.getElementById("menuBtn").onclick = () => {
+      document.getElementById("menuOptions").style.display = "block";
+    };
+    document.getElementById("shareProfileBtn").onclick = () => {
+      navigator.clipboard.writeText(window.location.href);
+      alert("Profil bağlantısı kopyalandı!");
+    };
+    document.getElementById("blockUserBtn").onclick = async () => {
+      await updateDoc(currentUserRef, { blocked: arrayUnion(uid) });
+      await updateDoc(userRef, { blocked: arrayUnion(user.uid) });
+      alert("Kullanıcı engellendi.");
+      location.reload();
+    };
+    document.getElementById("unblockUserBtn").onclick = async () => {
+      await updateDoc(currentUserRef, { blocked: arrayRemove(uid) });
+      await updateDoc(userRef, { blocked: arrayRemove(user.uid) });
+      alert("Engel kaldırıldı.");
+      location.reload();
+    };    async function loadPosts() {
+      const postQuery = query(collection(db, "posts"), where("userId", "==", uid), orderBy("timestamp", "desc"));
+      const postSnap = await getDocs(postQuery);
+      let totalLikes = 0;
+      postCount.textContent = postSnap.size;
+      userPosts.innerHTML = "";
+
+      postSnap.forEach((docSnap) => {
+        const post = docSnap.data();
+        const postId = docSnap.id;
+        totalLikes += post.likes || 0;
+
+        const likedBy = post.likedBy || [];
+        const isLiked = likedBy.includes(currentUser.uid);
+        const commentCount = (post.comments || []).length;
+
+        const postEl = document.createElement("div");
+        postEl.className = "memory-card";
+        postEl.innerHTML = `
+          <div class="memory-header">
+            <img src="${post.profileImage || 'https://www.gravatar.com/avatar?d=mp'}" class="memory-avatar">
+            <div class="memory-meta">
+              <span class="memory-user">${post.username || "@"}</span>
+              <span class="memory-date">${new Date(post.timestamp?.seconds * 1000 || Date.now()).toLocaleString("tr-TR")}</span>
+            </div>
+          </div>
+          <div class="memory-body">
+            <h3>${post.title || "Başlıksız Anı"}</h3>
+            <p>${post.content}</p>
+            ${post.video ? `<p><a href="${post.video}" target="_blank">🎥 Video</a></p>` : ""}
+          </div>
+          <div class="memory-footer">
+            <span class="memory-category">Kategori: ${post.category}</span>
+            <span class="memory-likes">❤️ <span id="like-${postId}">${post.likes || 0}</span></span>
+            <button class="like-btn" data-id="${postId}" data-liked="${isLiked}">${isLiked ? "Beğeniyi Geri Al" : "Beğen"}</button>
+            <span class="memory-comments">💬 ${commentCount}</span>
+            <button class="toggle-comments" data-id="${postId}">Yorumlar</button>
+          </div>
+          <div class="comment-section" id="comments-${postId}" style="display:none;">
+            ${(post.comments || []).map(c => `<div class="comment"><strong>${c.username}:</strong> ${c.content}</div>`).join("")}
+            <div class="comment-input">
+              <input type="text" placeholder="Yorum yaz..." id="input-${postId}">
+              <button onclick="addComment('${postId}')">Gönder</button>
+            </div>
+          </div>
+        `;
+        userPosts.appendChild(postEl);
+      });
+
+      likeCount.textContent = totalLikes;
+    }
+
+    window.addComment = async function(postId) {
+      const input = document.getElementById(`input-${postId}`);
+      const content = input.value.trim();
+      if (!content) return;
+
+      const userRef = doc(db, "users", currentUser.uid);
+      const userSnap = await getDoc(userRef);
+      const userData = userSnap.data();
+
+      const postRef = doc(db, "posts", postId);
+      const postSnap = await getDoc(postRef);
+      const postData = postSnap.data();
+      const comments = postData.comments || [];
+
+      comments.push({
+        userId: currentUser.uid,
+        username: userData.username || "@",
+        content,
+        timestamp: Date.now()
+      });
+
+      await updateDoc(postRef, { comments });
+      input.value = "";
+      loadPosts();
+    };
+
+    document.addEventListener("click", async (e) => {
+      const likeBtn = e.target.closest(".like-btn");
+      if (likeBtn) {
+        const postId = likeBtn.dataset.id;
+        const postRef = doc(db, "posts", postId);
+        const postSnap = await getDoc(postRef);
+        const postData = postSnap.data();
+        const likedBy = postData.likedBy || [];
+        const isLiked = likedBy.includes(currentUser.uid);
+        const newLikes = isLiked ? (postData.likes || 1) - 1 : (postData.likes || 0) + 1;
+        const updatedLikedBy = isLiked ? likedBy.filter(id => id !== currentUser.uid) : [...likedBy, currentUser.uid];
+
+        await updateDoc(postRef, {
+          likes: newLikes,
+          likedBy: updatedLikedBy
+        });
+
+        document.getElementById(`like-${postId}`).textContent = newLikes;
+        likeBtn.textContent = isLiked ? "Beğen" : "Beğeniyi Geri Al";
+        updateStats();
+      }
+
+      const toggleBtn = e.target.closest(".toggle-comments");
+      if (toggleBtn) {
+        const postId = toggleBtn.dataset.id;
+        const section = document.getElementById(`comments-${postId}`);
+        section.style.display = section.style.display === "none" ? "block" : "none";
+      }
+    });
+
+    async function updateStats() {
+      const postQuery = query(collection(db, "posts"), where("userId", "==", uid));
+      const snap = await getDocs(postQuery);
+      let totalLikes = 0;
+      snap.forEach(doc => {
+        const post = doc.data();
+        totalLikes += post.likes || 0;
+      });
+      postCount.textContent = snap.size;
+      likeCount.textContent = totalLikes;
+    }
+
+    await loadPosts();
+  });
+</script>
+</body>
+</html>

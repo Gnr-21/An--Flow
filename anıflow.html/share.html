@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Paylaş | AnıFlow</title>
+  <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/share.css">
+ 
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>📌 Menü</h2>
+      <ul>
+        <li><a href="index.html">🏠 Keşfet</a></li>
+        <li><a href="share.html" class="active">📝 Paylaş</a></li>
+        <li><a href="messages.html">💬 Mesajlar</a></li>
+        <li><a href="profile.html">👤 Profil</a></li>
+        <li><a href="#search-bar">🔍 Ara</a></li>
+        <li><a href="settings.html">⚙️ Ayarlar</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h1>AnıFlow</h1>
+        
+      </header>
+
+      <section id="share-memory">
+        <h2>📝 Yeni Anı Paylaş</h2>
+        <form id="shareForm">
+          <label for="title">Başlık:</label>
+          <input type="text" id="title" placeholder="Anı başlığı girin..." required>
+
+          <label for="content">İçerik:</label>
+          <textarea id="content" rows="6" placeholder="Anınızı buraya yazın..." required></textarea>
+
+          <label for="category">Kategori:</label>
+          <select id="category" required>
+            <option value="">Kategori seçin</option>
+            <option value="Komik">Komik</option>
+            <option value="Hüzünlü">Hüzünlü</option>
+            <option value="Romantik">Romantik</option>
+            <option value="Nostaljik">Nostaljik</option>
+          </select>
+
+          <label for="video">Video Linki (isteğe bağlı):</label>
+          <input type="url" id="video" placeholder="https://...">
+
+          <button type="submit" id="submitBtn">📤 Paylaş</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- 🔗 Firebase Paylaşım Scripti -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      serverTimestamp,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC13JBMeMwIABR6xRWzHZ2N6OuR6SZEI4Q",
+      authDomain: "aniflow-f9c42.firebaseapp.com",
+      projectId: "aniflow-f9c42",
+      storageBucket: "aniflow-f9c42.appspot.com",
+      messagingSenderId: "319453623171",
+      appId: "1:319453623171:web:c6b245c3f2e2851f66fcb6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const form = document.getElementById('shareForm');
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const categorySelect = document.getElementById('category');
+    const videoInput = document.getElementById('video');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const user = auth.currentUser;
+      if (!user) {
+        alert("Lütfen giriş yapın.");
+        return;
+      }
+
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+      const category = categorySelect.value;
+      const video = videoInput.value.trim();
+
+      if (!title || !content || !category) {
+        alert("Lütfen tüm alanları doldurun.");
+        return;
+      }
+
+      try {
+        const userDocRef = doc(db, "users", user.uid);
+        const userDocSnap = await getDoc(userDocRef);
+        const userData = userDocSnap.exists() ? userDocSnap.data() : {};
+
+        await addDoc(collection(db, "posts"), {
+          userId: user.uid,
+          username: userData.username || "@",
+          profileImage: userData.profileImage || "https://www.gravatar.com/avatar?d=mp",
+          title,
+          content,
+          category,
+          video,
+          timestamp: serverTimestamp(),
+          likes: 0,
+          likedBy: [],
+          comments: [],
+          rating: {
+            total: 0,
+            count: 0
+          }
+        });
+
+        form.reset();
+        alert("✅ Anı başarıyla paylaşıldı!");
+      } catch (error) {
+        console.error("Gönderi paylaşılırken hata oluştu:", error);
+        alert("❌ Bir hata oluştu, lütfen tekrar deneyin.");
+      }
+    });
+  </script>
+</body>
+</html>

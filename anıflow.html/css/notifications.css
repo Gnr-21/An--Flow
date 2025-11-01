@@ -1,0 +1,171 @@
+/* ✅ Bildirim kutusu genel görünüm */
+#notif-box {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  max-width: 400px;
+  height: 100vh;
+  background: #fff;
+  overflow-y: auto;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+  z-index: 999;
+  display: none;
+  padding: 20px;
+}
+
+/* ✅ Okunmamış bildirim vurgusu */
+#notif-box ul li.unread {
+  background-color: #f0f4ff;
+  font-weight: bold;
+}
+
+/* ✅ Bildirim kapatma butonu */
+#notif-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* ✅ Bildirim mesajları */
+.notif-message {
+  text-decoration: none;
+  display: block;
+  margin-bottom: 8px;
+  color: #000;
+}
+
+.notif-message.unread {
+  font-weight: bold;
+}
+
+.notif-message.read {
+  color: #999;
+  font-style: italic;
+}
+
+/* ✅ Tümünü okundu yap butonu */
+.mark-all-btn {
+  background-color: #eee;
+  border: none;
+  padding: 6px 12px;
+  margin: 8px 0;
+  cursor: pointer;
+  font-size: 0.9em;
+  border-radius: 4px;
+}
+
+.mark-all-btn:hover {
+  background-color: #ddd;
+}
+
+/* ✅ Bildirim mesaj alt bilgisi */
+.post-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #666;
+}
+
+/* ✅ Mobil uyum */
+@media (max-width: 600px) {
+  #notif-box {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    padding: 10px;
+  }
+}.notification-item {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+.notification-item.unread {
+  background: #f9f9ff;
+}
+.notification-item.read {
+  background: #fff;
+}
+.notification-text {
+  flex: 1;
+}
+.timestamp {
+  font-size: 11px;
+  color: #888;
+}#notificationPanel {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  z-index: 1000;
+  padding: 10px;
+}
+
+.notification-item {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+}
+.notification-item.unread {
+  background: #f0f8ff;
+}
+.notification-item.read {
+  background: #fff;
+}
+.notification-text {
+  flex: 1;
+}
+.timestamp {
+  font-size: 11px;
+  color: #888;
+}
+.avatar.tiny {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}.notification-panel {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  width: 300px;
+  background: white;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  z-index: 1000;
+  border-radius: 8px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+  font-weight: bold;
+}
+
+#closeNotificationBtn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #666;
+}
+
+#notificationIcon {
+  position: relative;
+  cursor: pointer;
+}

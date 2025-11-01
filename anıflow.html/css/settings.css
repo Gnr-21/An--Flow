@@ -1,0 +1,34 @@
+/* ✅ Ayarlar bölümü */
+.settings-section {
+  margin-bottom: 30px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+}
+
+.settings-section h2 {
+  margin-bottom: 15px;
+  color: #6c63ff;
+}
+
+.settings-section label,
+.settings-section select,
+.settings-section button {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+/* ✅ Ayar butonu */
+.settings-section button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #7f6de4;
+  color: white;
+  cursor: pointer;
+}
+
+.settings-section button:hover {
+  opacity: 0.9;
+}

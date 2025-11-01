@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🔍 Arama | AnıFlow</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/search.css">
+</head>
+<body>
+  <!-- Menü (diğer sayfalardakiyle aynı yapı) -->
+  <nav class="sidebar">
+    <h2>📌 Menü</h2>
+      <ul>
+        <li><a href="index.html">🏠 Keşfet</a></li>
+        <li><a href="share.html">📝 Paylaş</a></li>
+        <li><a href="messages.html">💬 Mesajlar</a></li>
+        <li><a href="profile.html">👤 Profil</a></li>
+        <li><a href="#search-bar">🔍 Ara</a></li>
+         <li><a href="settings.html" class="active">⚙️ Ayarlar</a></li>
+        
+      </ul>
+  </nav>
+
+  <!-- Sayfa İçeriği -->
+  <main class="arama-content">
+    <!-- Arama Çubuğu -->
+    <div class="arama-bar">
+      <input type="text" id="search-input" placeholder="Kişi veya gönderi ara..." class="input">
+      <button id="search-btn" class="btn">🔍 Ara</button>
+    </div>
+
+    <!-- Kategoriler -->
+    <div class="arama-kategoriler">
+      <button class="kategori-btn active" data-type="all">Tümü</button>
+      <button class="kategori-btn" data-type="users">Kişiler</button>
+      <button class="kategori-btn" data-type="posts">Gönderiler</button>
+    </div>
+
+    <!-- Sonuçlar -->
+    <div id="arama-sonuclar">
+      <p class="arama-bilgi">🔎 Arama yapıldığında sonuçlar burada listelenecek.</p>
+    </div>
+  </main>
+
+  <script src="js/arama.js"></script>
+</body>
+</html>

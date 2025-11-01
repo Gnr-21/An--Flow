@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Profil | AnıFlow</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <style>
+    .memory-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.1);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .memory-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .memory-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+    .memory-meta {
+      display: flex;
+      flex-direction: column;
+    }
+    .memory-user {
+      font-weight: bold;
+    }
+    .memory-date {
+      font-size: 0.85em;
+      color: #666;
+    }
+    .delete-post-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      font-size: 1.2em;
+      cursor: pointer;
+    }
+    .memory-body {
+      margin-bottom: 10px;
+    }
+    .memory-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9em;
+      color: #444;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .comment-section {
+      margin-top: 10px;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+    }
+    .comment {
+      font-size: 0.9em;
+      margin-bottom: 6px;
+      color: #333;
+    }
+    .comment-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .comment-input input {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .comment-input button {
+      padding: 6px 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>📌 Menü</h2>
+      <ul>
+        <li><a href="index.html">🏠 Keşfet</a></li>
+        <li><a href="share.html">📝 Paylaş</a></li>
+        <li><a href="messages.html">💬 Mesajlar</a></li>
+        <li><a href="profile.html" class="active">👤 Profil</a></li>
+        <li><a href="arama.html">🔍 Ara</a></li>
+        <li><a href="settings.html">⚙️ Ayarlar</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h1>AnıFlow</h1>
+        <button class="menu-icon" id="menuBtn">⋯</button>
+      </header>
+
+      <section id="profile">
+        <h2>👤 Profilim</h2>
+        <div class="profile-info">
+          <img id="profileImage" class="profile-image-preview" src="" alt="Profil Fotoğrafı">
+          <p><strong>Kullanıcı Adı:</strong> <span id="username">Yükleniyor...</span></p>
+          <p><strong>Hakkımda:</strong> <span id="bio">Yükleniyor...</span></p>
+        </div>
+
+        <div class="profile-stats">
+          <div class="stat-box"><h3>Takip</h3><p id="followingCount">0</p></div>
+          <div class="stat-box"><h3>Takipçiler</h3><p id="followersCount">0</p></div>
+          <div class="stat-box"><h3>Gönderi</h3><p id="postCount">0</p></div>
+          <div class="stat-box"><h3>Beğeniler</h3><p id="likeCount">0</p></div>
+        </div>
+
+        <section id="userPosts">
+          <h2>📚 Paylaşımlar</h2>
+          <div id="postsContainer"></div>
+        </section>
+      </section>
+
+      <div class="edit-panel" id="editPanel">
+        <h3>🛠️ Profil Bilgilerini Güncelle</h3>
+        <label for="editUsername">Kullanıcı Adı:</label>
+        <input type="text" id="editUsername">
+
+        <label for="uploadImage">Profil Resmi Yükle:</label>
+        <input type="file" id="uploadImage" accept="image/*">
+        <img id="previewImage" class="profile-image-preview" src="" alt="Önizleme">
+
+        <label for="editBio">Biyografi:</label>
+        <textarea id="editBio"></textarea>
+
+        <label for="editPrivacy">Hesap Durumu:</label>
+        <select id="editPrivacy">
+          <option value="public">Herkese Açık</option>
+          <option value="private">Gizli</option>
+        </select>
+
+        <button id="saveProfileBtn">Kaydet</button>
+      </div>
+    </main>
+  </div><script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, updateDoc,
+    collection, query, where, getDocs, orderBy, deleteDoc
+  } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyC13JBMeMwIABR6xRWzHZ2N6OuR6SZEI4Q",
+    authDomain: "aniflow-f9c42.firebaseapp.com",
+    projectId: "aniflow-f9c42",
+    storageBucket: "aniflow-f9c42.appspot.com",
+    messagingSenderId: "319453623171",
+    appId: "1:319453623171:web:c6b245c3f2e2851f66fcb6"
+  });
+
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const panel = document.getElementById("editPanel");
+  const menuBtn = document.getElementById("menuBtn");
+  const previewImage = document.getElementById("previewImage");
+  const profileImage = document.getElementById("profileImage");
+  const username = document.getElementById("username");
+  const bio = document.getElementById("bio");
+  const followersCount = document.getElementById("followersCount");
+  const followingCount = document.getElementById("followingCount");
+  const postCount = document.getElementById("postCount");
+  const likeCount = document.getElementById("likeCount");
+  const postsContainer = document.getElementById("postsContainer");
+
+  let uploadedImageURL = "";
+
+  menuBtn.onclick = () => {
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+  };
+
+  document.getElementById("uploadImage").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "ainProfileUpload");
+
+    try {
+      const res = await fetch("https://api.cloudinary.com/v1_1/dgqwefjcc/image/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+      if (data.secure_url) {
+        uploadedImageURL = data.secure_url;
+        previewImage.src = uploadedImageURL;
+      } else {
+        alert("Görsel yüklenemedi.");
+      }
+    } catch (error) {
+      alert("Cloudinary bağlantısı başarısız oldu.");
+    }
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+    if (!userSnap.exists()) return;
+
+    const data = userSnap.data();
+    profileImage.src = data.profileImage || "https://www.gravatar.com/avatar?d=mp";
+    username.textContent = data.username || "Kullanıcı";
+    bio.textContent = data.bio || "Henüz bilgi girilmemiş.";
+    followersCount.textContent = (data.followers || []).length;
+    followingCount.textContent = (data.following || []).length;
+    document.getElementById("editUsername").value = data.username || "";
+    document.getElementById("editBio").value = data.bio || "";
+    document.getElementById("editPrivacy").value = data.privacy || "public";
+    previewImage.src = data.profileImage || "";
+
+    loadUserPosts(user.uid);
+  });  async function loadUserPosts(uid) {
+    const postQuery = query(
+      collection(db, "posts"),
+      where("userId", "==", uid),
+      orderBy("timestamp", "desc")
+    );
+
+    try {
+      const postSnap = await getDocs(postQuery);
+      let totalLikes = 0;
+      postCount.textContent = postSnap.size;
+
+      if (postSnap.empty) {
+        postsContainer.innerHTML = "<p>Henüz paylaşım yapılmamış.</p>";
+      } else {
+        postsContainer.innerHTML = "";
+        postSnap.forEach((docSnap) => {
+          const post = docSnap.data();
+          const postId = docSnap.id;
+          totalLikes += post.likes || 0;
+
+          const postEl = document.createElement("div");
+          postEl.className = "memory-card";
+
+          postEl.innerHTML = `
+            <div class="memory-header">
+              <img src="${post.profileImage || 'https://www.gravatar.com/avatar?d=mp'}" class="memory-avatar">
+              <div class="memory-meta">
+                <span class="memory-user">${post.username || "@"}</span>
+                <span class="memory-date">${new Date(post.timestamp?.seconds * 1000 || Date.now()).toLocaleString("tr-TR")}</span>
+              </div>
+              <button class="delete-post-btn" data-id="${postId}">🗑️</button>
+            </div>
+            <div class="memory-body">
+              <h3>${post.title || "Başlıksız Anı"}</h3>
+              <p>${post.content}</p>
+              ${post.video ? `<p><a href="${post.video}" target="_blank">🎥 Video</a></p>` : ""}
+            </div>
+            <div class="memory-footer">
+              <span class="memory-category">Kategori: ${post.category}</span>
+              <span class="memory-likes">❤️ ${post.likes || 0}</span>
+              <button class="comment-toggle-btn" data-id="${postId}">💬 Yorumlar</button>
+            </div>
+            <div class="comment-section" id="comments-${postId}" style="display:none;">
+              ${(post.comments || []).map(c => `<div class="comment"><strong>${c.username}:</strong> ${c.content}</div>`).join("")}
+              <div class="comment-input">
+                <input type="text" placeholder="Yorum yaz..." id="input-${postId}">
+                <button onclick="addComment('${postId}')">Gönder</button>
+              </div>
+            </div>
+          `;
+
+          postsContainer.appendChild(postEl);
+        });
+      }
+
+      likeCount.textContent = totalLikes;
+    } catch (err) {
+      console.error("Gönderi yüklenemedi:", err);
+      alert("Gönderiler yüklenemedi. Firestore indeksini kontrol et.");
+    }
+  }
+
+  window.addComment = async function(postId) {
+    const input = document.getElementById(`input-${postId}`);
+    const commentText = input.value.trim();
+    if (!commentText) return;
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+    const username = userSnap.exists() ? userSnap.data().username || "@" : "@";
+
+    const postRef = doc(db, "posts", postId);
+    const postSnap = await getDoc(postRef);
+    const postData = postSnap.data();
+    const comments = postData.comments || [];
+
+    comments.push({ username, content: commentText });
+    await updateDoc(postRef, { comments });
+
+    input.value = "";
+    loadUserPosts(user.uid);
+  };
+
+  document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("comment-toggle-btn")) {
+      const postId = e.target.dataset.id;
+      const section = document.getElementById(`comments-${postId}`);
+      section.style.display = section.style.display === "none" ? "block" : "none";
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    if (e.target.classList.contains("delete-post-btn")) {
+      const postId = e.target.dataset.id;
+      if (!confirm("Bu gönderiyi silmek istediğine emin misin?")) return;
+
+      try {
+        await deleteDoc(doc(db, "posts", postId));
+        alert("Gönderi silindi.");
+        loadUserPosts(auth.currentUser.uid);
+      } catch (err) {
+        console.error("Silme hatası:", err);
+        alert("Gönderi silinirken bir hata oluştu.");
+      }
+    }
+  });
+// 🔁 Kullanıcı adı güncelleme fonksiyonu
+async function updateUsernameInPosts(uid, newUsername) {
+  const q = query(collection(db, "posts"), where("userId", "==", uid));
+  const snap = await getDocs(q);
+  const updates = snap.docs.map(docSnap =>
+    updateDoc(doc(db, "posts", docSnap.id), { username: newUsername })
+  );
+  await Promise.all(updates);
+}
+
+// 🔁 Profil kaydetme butonu
+document.getElementById("saveProfileBtn").onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const newUsername = document.getElementById("editUsername").value.trim();
+  const newBio = document.getElementById("editBio").value.trim();
+  const newPrivacy = document.getElementById("editPrivacy").value;
+  const uploaded = previewImage.src;
+
+  const updates = {};
+  if (newUsername) updates.username = newUsername;
+  if (newBio) updates.bio = newBio;
+  updates.privacy = newPrivacy;
+  if (uploaded && !uploaded.includes("gravatar.com")) {
+    updates.profileImage = uploaded;
+  }
+
+  const userRef = doc(db, "users", user.uid);
+  await updateDoc(userRef, updates);
+
+  // 🔁 Tüm gönderilerdeki kullanıcı adını da güncelle
+  await updateUsernameInPosts(user.uid, newUsername);
+
+  alert("Profil ve gönderiler güncellendi!");
+  location.reload();
+};
+ document.getElementById("saveProfileBtn").onclick = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const newUsername = document.getElementById("editUsername").value.trim();
+  const newBio = document.getElementById("editBio").value.trim();
+  const newPrivacy = document.getElementById("editPrivacy").value;
+  const uploaded = previewImage.src;
+
+  const updates = {};
+  if (newUsername) updates.username = newUsername;
+  if (newBio) updates.bio = newBio;
+  updates.privacy = newPrivacy;
+  if (uploaded && !uploaded.includes("gravatar.com")) {
+    updates.profileImage = uploaded;
+  }
+
+  const userRef = doc(db, "users", user.uid);
+  await updateDoc(userRef, updates);
+
+  // 🔁 Tüm gönderilerdeki kullanıcı adını da güncelle
+  await updateUsernameInPosts(user.uid, newUsername);
+
+  alert("Profil ve gönderiler güncellendi!");
+  location.reload();
+};
+  
+</script>
+</body>
+</html>

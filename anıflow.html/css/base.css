@@ -1,0 +1,154 @@
+/* ✅ Reset ve kutu boyutlaması */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ✅ Sayfa genel ayarları */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f0f2f5;
+  color: #333;
+}
+
+/* ✅ Sayfa genel konteyneri */
+.container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ✅ Sol sabit menü */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 100vh;
+  background-color: #fff;
+  padding: 20px;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.sidebar h2 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #6c63ff;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin-bottom: 12px;
+}
+
+.sidebar ul li a {
+  display: block;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: #333;
+  font-weight: bold;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+}
+
+.sidebar ul li a:hover {
+  background-color: #f0f0f0;
+}
+
+/* ✅ Ana içerik alanı */
+.main-content {
+  flex: 1;
+  margin-left: 220px;
+  padding: 30px;
+}
+
+/* ✅ Üst bildirim çubuğu */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.topbar h1 {
+  font-size: 24px;
+  color: #333;
+}
+
+/* ✅ Bildirim simgesi */
+.notification-tab {
+  background-color: #6c63ff;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: default;
+}
+
+/* ✅ Profil resmi */
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ccc;
+}
+
+.avatar.small {
+  width: 24px;
+  height: 24px;
+}
+
+/* ✅ Kullanıcı adı */
+.username {
+  font-weight: bold;
+  font-size: 14px;
+  color: #6c63ff;
+}
+
+/* ✅ Bildirim kutusu */
+#notif-box {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  max-width: 400px;
+  height: 100vh;
+  background: #fff;
+  overflow-y: auto;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+  z-index: 999;
+  display: none;
+  padding: 20px;
+}
+
+/* ✅ Mobil uyum */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    box-shadow: none;
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  #notif-box {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    padding: 10px;
+  }
+}

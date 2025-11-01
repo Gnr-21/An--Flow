@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Kayıt Ol | AnıFlow</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/kaydol.css">
+</head>
+<body>
+  <div class="register-container">
+    <h1>📝 Kayıt Ol</h1>
+    <form class="register-form" id="register-form">
+      <div class="error-message" id="error-box"></div>
+
+      <label for="username">Kullanıcı Adı</label>
+      <input type="text" id="username" name="username" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="password">Şifre</label>
+      <input type="password" id="password" name="password" required>
+
+      <label for="confirm_password">Şifreyi Tekrar Girin</label>
+      <input type="password" id="confirm_password" name="confirm_password" required>
+
+      <button type="submit" id="register-btn">✅ Kayıt Ol</button>
+    </form>
+
+    <p class="register-footer">
+      Zaten hesabın var mı? <a href="login.html">Giriş Yap</a>
+    </p>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC13JBMeMwIABR6xRWzHZ2N6OuR6SZEI4Q",
+    authDomain: "aniflow-f9c42.firebaseapp.com",
+    projectId: "aniflow-f9c42",
+    storageBucket: "aniflow-f9c42.appspot.com",
+    messagingSenderId: "319453623171",
+    appId: "1:319453623171:web:c6b245c3f2e2851f66fcb6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  async function isUsernameTaken(username) {
+    const q = query(collection(db, "users"), where("username", "==", username));
+    const querySnapshot = await getDocs(q);
+    return !querySnapshot.empty;
+  }
+
+  document.getElementById("register-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = e.target.username.value.trim();
+    const email = e.target.email.value.trim();
+    const password = e.target.password.value.trim();
+    const confirmPassword = e.target.confirm_password.value.trim();
+    const errorBox = document.getElementById("error-box");
+
+    errorBox.textContent = "";
+
+    // Kullanıcı adı kontrolü
+    if (username.length < 3 || /[^a-zA-Z0-9]/.test(username)) {
+      errorBox.textContent = "❌ Kullanıcı adı en az 3 karakter olmalı ve özel karakter içermemelidir.";
+      return;
+    }
+
+    const usernameTaken = await isUsernameTaken(username);
+    if (usernameTaken) {
+      errorBox.textContent = "❌ Bu kullanıcı adı zaten alınmış.";
+      return;
+    }
+
+    // E-posta format kontrolü
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      errorBox.textContent = "❌ Lütfen geçerli bir e-posta adresi girin.";
+      return;
+    }
+
+    // Şifre eşleşme kontrolü
+    if (password !== confirmPassword) {
+      errorBox.textContent = "❌ Şifreler eşleşmiyor.";
+      return;
+    }
+
+    // Şifre güvenlik kontrolü
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      errorBox.textContent = "❌ Şifre en az 8 karakter olmalı, büyük harf, küçük harf, rakam ve özel karakter içermelidir.";
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await setDoc(doc(db, "users", user.uid), {
+        username: username,
+        email: user.email,
+        createdAt: new Date()
+      });
+
+      alert("✅ Kayıt başarılı!");
+      window.location.href = "login.html";
+    } catch (error) {
+      errorBox.textContent = "❌ " + error.message;
+    }
+  });
+</script>
+</body>
+</html>

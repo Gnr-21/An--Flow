@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Giriş Yap | AnıFlow</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/login.css">
+
+</head>
+<body>
+  <div class="login-container">
+    <h1>🔐 Giriş Yap</h1>
+    <form class="login-form" id="login-form">
+      <div class="error-message" id="error-box"></div>
+
+      <label for="identifier">Kullanıcı Adı veya E-posta</label>
+      <input type="text" id="identifier" name="identifier" required>
+
+      <label for="password">Şifre</label>
+      <input type="password" id="password" name="password" required>
+      <span class="toggle-password" id="toggle-password">👁️ Şifreyi Göster</span>
+
+      <button type="submit">➡️ Giriş Yap</button>
+    </form>
+
+    <p class="login-footer">
+      Hesabın yok mu? <a href="register.html">Kayıt Ol</a>
+    </p>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+  import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC13JBMeMwIABR6xRWzHZ2N6OuR6SZEI4Q",
+    authDomain: "aniflow-f9c42.firebaseapp.com",
+    projectId: "aniflow-f9c42",
+    storageBucket: "aniflow-f9c42.appspot.com",
+    messagingSenderId: "319453623171",
+    appId: "1:319453623171:web:c6b245c3f2e2851f66fcb6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Şifreyi göster/gizle
+  const passwordInput = document.getElementById("password");
+  const togglePassword = document.getElementById("toggle-password");
+
+  togglePassword.addEventListener("click", () => {
+    const isVisible = passwordInput.type === "text";
+    passwordInput.type = isVisible ? "password" : "text";
+    togglePassword.textContent = isVisible ? "👁️ Şifreyi Göster" : "🙈 Şifreyi Gizle";
+  });
+
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const identifier = e.target.identifier.value.trim();
+    const password = e.target.password.value.trim();
+    const errorBox = document.getElementById("error-box");
+
+    errorBox.textContent = "";
+
+    let emailToUse = "";
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRegex.test(identifier)) {
+      emailToUse = identifier;
+    } else {
+      const q = query(collection(db, "users"), where("username", "==", identifier));
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.empty) {
+        errorBox.textContent = "❌ Bu kullanıcı adına ait hesap bulunamadı.";
+        return;
+      }
+
+      const userData = querySnapshot.docs[0].data();
+      emailToUse = userData.email;
+    }
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, emailToUse, password);
+      alert("✅ Giriş başarılı!");
+      window.location.href = "index.html";
+    } catch (error) {
+      errorBox.textContent = "❌ " + error.message;
+    }
+  });
+</script>
+</body>
+</html>
